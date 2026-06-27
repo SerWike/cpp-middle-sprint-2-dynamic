@@ -1,23 +1,87 @@
 #pragma once
 
+#include <charconv>
+#include <cstdint>
 #include <expected>
+#include <format>
 #include <string>
 #include <string_view>
-#include <utility>
+#include <typeinfo>
 #include <vector>
 
 #include "types.hpp"
 
 namespace stdx::details {
 
-// здесь ваш код
+/* ------------------------------------------- Concepts ------------------------------------------- */
+
+template <typename T>
+concept IsInteger = std::is_same_v<T, int8_t> || std::is_same_v<T, std::int16_t> || std::is_same_v<T, int32_t> ||
+                    std::is_same_v<T, int64_t>;
+
+template <typename T>
+concept IsString = std::is_same_v<T, std::string> || std::is_same_v<T, std::string_view>;
+
+template <typename T>
+concept IsNaturalInteger = std::is_same_v<T, uint8_t> || std::is_same_v<T, std::uint16_t> ||
+                           std::is_same_v<T, uint32_t> || std::is_same_v<T, uint64_t>;
+
+template <typename T>
+concept IsFloat = std::is_same_v<T, float> || std::is_same_v<T, double>;
+
+/* ------------------------------------------------------------------------------------------------ */
+
+template <typename T>
+std::expected<T, scan_error> parse_number(std::string_view number_str) {
+    T value{};
+    auto [ptr, err] = std::from_chars(number_str.begin(), number_str.end(), value);
+    if (err == std::errc())
+        return value;
+    else if (err == std::errc::invalid_argument)
+        return std::unexpected(scan_error(std::format("Failed to convert {} to {}", number_str, typeid(T).name())));
+    else if (err == std::errc::result_out_of_range)
+        return std::unexpected(
+            scan_error(std::format("In required type ({}) not enough space for {}", typeid(T).name(), number_str)));
+    else
+        return std::unexpected(scan_error("Invalid fail"));
+}
 
 // Функция для парсинга значения с учетом спецификатора формата
 template <typename T>
 std::expected<T, scan_error> parse_value_with_format(std::string_view input, std::string_view fmt) {
-    // здесь ваш код
+    if constexpr (IsInteger<T>) {
+        if (fmt != "" && fmt != "d")
+            return std::unexpected(scan_error(std::format(
+                "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
+
+        return parse_number<T>(input);
+    } else if constexpr (IsString<T>) {
+        if (fmt != "" && fmt != "s")
+            return std::unexpected(scan_error(std::format(
+                "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
+
+        T value(input.begin(), input.end());
+        return value;
+    } else if constexpr (IsNaturalInteger<T>) {
+        if (fmt != "" && fmt != "u")
+            return std::unexpected(scan_error(std::format(
+                "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
+
+        return parse_number<T>(input);
+    } else if constexpr (IsFloat<T>) {
+        if (fmt != "" && fmt != "f")
+            return std::unexpected(scan_error(std::format(
+                "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
+
+        return parse_number<T>(input);
+    } else {
+        return std::unexpected(scan_error("Not supported type"));
+    }
 }
 
+/* ------------------------------------------------------------------------------------------------ */
+
+// TODO: Check str "{} something"
 // Функция для проверки корректности входных данных и выделения из обеих строк интересующих данных для парсинга
 template <typename... Ts>
 std::expected<std::pair<std::vector<std::string_view>, std::vector<std::string_view>>, scan_error>
@@ -67,7 +131,8 @@ parse_sources(std::string_view input, std::string_view format) {
     } else {
         input_parts.emplace_back(input);
     }
-    return std::pair{format_parts, input_parts};
+
+    return std::pair{input_parts, format_parts};
 }
 
-} // namespace stdx::details
+}  // namespace stdx::details
