@@ -50,26 +50,26 @@ std::expected<T, scan_error> parse_number(std::string_view number_str) {
 template <typename T>
 std::expected<T, scan_error> parse_value_with_format(std::string_view input, std::string_view fmt) {
     if constexpr (IsInteger<T>) {
-        if (fmt != "" && fmt != "d")
+        if (fmt != "" && fmt != "%d")
             return std::unexpected(scan_error(std::format(
                 "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
 
         return parse_number<T>(input);
     } else if constexpr (IsString<T>) {
-        if (fmt != "" && fmt != "s")
+        if (fmt != "" && fmt != "%s")
             return std::unexpected(scan_error(std::format(
                 "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
 
         T value(input.begin(), input.end());
         return value;
     } else if constexpr (IsNaturalInteger<T>) {
-        if (fmt != "" && fmt != "u")
+        if (fmt != "" && fmt != "%u")
             return std::unexpected(scan_error(std::format(
                 "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
 
         return parse_number<T>(input);
     } else if constexpr (IsFloat<T>) {
-        if (fmt != "" && fmt != "f")
+        if (fmt != "" && fmt != "%f")
             return std::unexpected(scan_error(std::format(
                 "Specification from placeholder ({}) doesn't match required type: {}", fmt, typeid(T).name())));
 
@@ -81,9 +81,7 @@ std::expected<T, scan_error> parse_value_with_format(std::string_view input, std
 
 /* ------------------------------------------------------------------------------------------------ */
 
-// TODO: Check str "{} something"
 // Функция для проверки корректности входных данных и выделения из обеих строк интересующих данных для парсинга
-template <typename... Ts>
 std::expected<std::pair<std::vector<std::string_view>, std::vector<std::string_view>>, scan_error>
 parse_sources(std::string_view input, std::string_view format) {
     std::vector<std::string_view> format_parts;  // Части формата между {}

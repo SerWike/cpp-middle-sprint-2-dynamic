@@ -10,7 +10,7 @@ namespace stdx {
 
 template <typename... Ts>
 std::expected<details::scan_result<Ts...>, details::scan_error> scan(std::string_view input, std::string_view format) {
-    auto result_of_parse_source = details::parse_sources<Ts...>(input, format);
+    auto result_of_parse_source = details::parse_sources(input, format);
     if (!result_of_parse_source)
         return std::unexpected(result_of_parse_source.error());
 
