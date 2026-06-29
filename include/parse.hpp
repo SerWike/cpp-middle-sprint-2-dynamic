@@ -6,6 +6,7 @@
 #include <format>
 #include <string>
 #include <string_view>
+#include <type_traits>
 #include <typeinfo>
 #include <vector>
 
@@ -13,27 +14,30 @@
 
 namespace stdx::details {
 
-/* ------------------------------------------- Concepts ------------------------------------------- */
+/* ------------------------------------------------------------------------------------------------------------------ */
 
 template <typename T>
-concept IsInteger = std::is_same_v<T, int8_t> || std::is_same_v<T, std::int16_t> || std::is_same_v<T, int32_t> ||
-                    std::is_same_v<T, int64_t>;
+concept IsInteger = std::is_same_v<std::remove_cv_t<T>, int8_t> || std::is_same_v<std::remove_cv_t<T>, std::int16_t> ||
+                    std::is_same_v<std::remove_cv_t<T>, int32_t> || std::is_same_v<std::remove_cv_t<T>, int64_t>;
 
 template <typename T>
-concept IsString = std::is_same_v<T, std::string> || std::is_same_v<T, std::string_view>;
+concept IsString =
+    std::is_same_v<std::remove_cv_t<T>, std::string> || std::is_same_v<std::remove_cv_t<T>, std::string_view>;
 
 template <typename T>
-concept IsNaturalInteger = std::is_same_v<T, uint8_t> || std::is_same_v<T, std::uint16_t> ||
-                           std::is_same_v<T, uint32_t> || std::is_same_v<T, uint64_t>;
+concept IsNaturalInteger =
+    std::is_same_v<std::remove_cv_t<T>, uint8_t> || std::is_same_v<std::remove_cv_t<T>, std::uint16_t> ||
+    std::is_same_v<std::remove_cv_t<T>, uint32_t> || std::is_same_v<std::remove_cv_t<T>, uint64_t>;
 
 template <typename T>
-concept IsFloat = std::is_same_v<T, float> || std::is_same_v<T, double>;
+concept IsFloat = std::is_same_v<std::remove_cv_t<T>, float> || std::is_same_v<std::remove_cv_t<T>, double>;
 
-/* ------------------------------------------------------------------------------------------------ */
+/* ------------------------------------------------------------------------------------------------------------------ */
 
 template <typename T>
 std::expected<T, scan_error> parse_number(std::string_view number_str) {
-    T value{};
+    std::remove_cv_t<T> value{};
+
     auto [ptr, err] = std::from_chars(number_str.begin(), number_str.end(), value);
     if (err == std::errc())
         return value;
@@ -79,7 +83,7 @@ std::expected<T, scan_error> parse_value_with_format(std::string_view input, std
     }
 }
 
-/* ------------------------------------------------------------------------------------------------ */
+/* ------------------------------------------------------------------------------------------------------------------ */
 
 // Функция для проверки корректности входных данных и выделения из обеих строк интересующих данных для парсинга
 std::expected<std::pair<std::vector<std::string_view>, std::vector<std::string_view>>, scan_error>
