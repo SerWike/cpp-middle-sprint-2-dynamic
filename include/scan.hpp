@@ -16,6 +16,9 @@ std::expected<details::scan_result<Ts...>, details::scan_error> scan(std::string
 
     auto [values, formats] = result_of_parse_source.value();
 
+    if (sizeof...(Ts) != formats.size())
+        return std::unexpected(details::scan_error("Not matched template arguments and count of placeholders"));
+
     details::scan_result<Ts...> result;
     details::scan_error err{""};
 
