@@ -86,7 +86,7 @@ std::expected<T, scan_error> parse_value_with_format(std::string_view input, std
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 // Функция для проверки корректности входных данных и выделения из обеих строк интересующих данных для парсинга
-std::expected<std::pair<std::vector<std::string_view>, std::vector<std::string_view>>, scan_error>
+static std::expected<std::pair<std::vector<std::string_view>, std::vector<std::string_view>>, scan_error>
 parse_sources(std::string_view input, std::string_view format) {
     std::vector<std::string_view> format_parts;  // Части формата между {}
     std::vector<std::string_view> input_parts;
