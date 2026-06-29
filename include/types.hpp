@@ -18,9 +18,11 @@ template <typename... Ts>
 struct scan_result {
 
     template <size_t I>
-    auto &values() {
+    decltype(auto) values() {
         return std::get<I>(this->data_);
     }
+
+    const size_t size() const noexcept { return std::tuple_size_v<decltype(this->data_)>; }
 
 private:
     std::tuple<Ts...> data_;
