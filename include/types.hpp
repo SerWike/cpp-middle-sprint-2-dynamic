@@ -17,6 +17,8 @@ struct scan_error {
 template <typename... Ts>
 struct scan_result {
 
+    scan_result(const std::tuple<Ts...> &other) : data_(other) {}
+
     template <size_t I>
     decltype(auto) values() {
         return std::get<I>(this->data_);

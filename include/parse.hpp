@@ -35,7 +35,7 @@ concept IsFloat = std::is_same_v<std::remove_cv_t<T>, float> || std::is_same_v<s
 /* ------------------------------------------------------------------------------------------------------------------ */
 
 template <typename T>
-std::expected<T, scan_error> parse_number(std::string_view number_str) {
+std::expected<T, scan_error> parse_number(std::string_view number_str) noexcept {
     std::remove_cv_t<T> value{};
 
     auto [ptr, err] = std::from_chars(number_str.begin(), number_str.end(), value);
@@ -52,7 +52,7 @@ std::expected<T, scan_error> parse_number(std::string_view number_str) {
 
 // Функция для парсинга значения с учетом спецификатора формата
 template <typename T>
-std::expected<T, scan_error> parse_value_with_format(std::string_view input, std::string_view fmt) {
+std::expected<T, scan_error> parse_value_with_format(std::string_view input, std::string_view fmt) noexcept {
     if constexpr (IsInteger<T>) {
         if (fmt != "" && fmt != "%d")
             return std::unexpected(scan_error(std::format(
@@ -87,7 +87,7 @@ std::expected<T, scan_error> parse_value_with_format(std::string_view input, std
 
 // Функция для проверки корректности входных данных и выделения из обеих строк интересующих данных для парсинга
 static std::expected<std::pair<std::vector<std::string_view>, std::vector<std::string_view>>, scan_error>
-parse_sources(std::string_view input, std::string_view format) {
+parse_sources(std::string_view input, std::string_view format) noexcept {
     std::vector<std::string_view> format_parts;  // Части формата между {}
     std::vector<std::string_view> input_parts;
     size_t start = 0;

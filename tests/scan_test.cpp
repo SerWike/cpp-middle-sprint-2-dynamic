@@ -174,21 +174,21 @@ TEST(ScanTest, ValidInputAndFormat) {
     ASSERT_FLOAT_EQ(3.14, result->values<1>());
 }
 
-// TEST(ScanTest, ValidConstInputAndFormat) {
-//     std::string input = "I want to sum 42 and 3.14 numbers.", format = "I want to sum {} and {%f} numbers.";
+TEST(ScanTest, ValidConstInputAndFormat) {
+    std::string input = "I want to sum 42 and 3.14 numbers.", format = "I want to sum {} and {%f} numbers.";
 
-//     auto result = stdx::scan<const int8_t, const float>(input, format);
+    auto result = stdx::scan<const int8_t, const float>(input, format);
 
-//     ASSERT_TRUE(result) << result.error().message_;
+    ASSERT_TRUE(result) << result.error().message_;
 
-//     ASSERT_EQ(2, result->size());
+    ASSERT_EQ(2, result->size());
 
-//     ASSERT_TRUE((std::is_same<const int8_t &, decltype(result->values<0>())>::value));
-//     ASSERT_EQ(42, result->values<0>());
+    ASSERT_TRUE((std::is_same<const int8_t &, decltype(result->values<0>())>::value));
+    ASSERT_EQ(42, result->values<0>());
 
-//     ASSERT_TRUE((std::is_same<const float &, decltype(result->values<1>())>::value));
-//     ASSERT_FLOAT_EQ(3.14, result->values<1>());
-// }
+    ASSERT_TRUE((std::is_same<const float &, decltype(result->values<1>())>::value));
+    ASSERT_FLOAT_EQ(3.14, result->values<1>());
+}
 
 TEST(ScanTest, EmptyInputType) {
     std::string input = "I want to sum 42 and 3.14 numbers.", format = "I want to sum 42 and 3.14 numbers.";
@@ -208,4 +208,14 @@ TEST(ScanTest, NotMatchedTypesAndFormats) {
     ASSERT_FALSE(result);
 
     ASSERT_EQ("Not matched template arguments and count of placeholders", result.error().message_);
+}
+
+TEST(ScanTest, InvalidType) {
+    std::string input = "I want to sum 42 and 3.14 numbers.", format = "I want to sum {} and {%f} numbers.";
+
+    auto result = stdx::scan<int8_t, char>(input, format);
+
+    ASSERT_FALSE(result);
+
+    ASSERT_EQ("Not supported type", result.error().message_);
 }
